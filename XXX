@@ -1,0 +1,85 @@
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+
+local Window = Fluent:CreateWindow({
+    Title = "Fluent " .. Fluent.Version,
+    SubTitle = "by dawid",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(440, 320),
+    Acrylic = true, -- The blur may be detectable, setting this to false disables blur entirely
+    Theme = "Aqua",
+    MinimizeKey = Enum.KeyCode.LeftControl -- Used when theres no MinimizeKeybind
+})
+
+-- Fluent provides Lucide Icons, they are optional
+local Tabs = {
+    Main = Window:AddTab({ Title = "Main", Icon = "" }),
+}
+local Main = Tabs.Main
+local Section = Main:AddSection("Main")
+
+local AutoEscape = false
+
+local Toggle = Main:AddToggle("MyToggle", 
+{
+    Title = "Auto Escape", 
+    Description = "",
+    Default = false,
+    Callback = function(state)
+        AutoEscape = state
+    end 
+})
+
+local falseRagdoll = false
+
+local Toggle = Main:AddToggle("MyToggle", 
+{
+    Title = "False RagDoll", 
+    Description = "",
+    Default = false,
+    Callback = function(state)
+        falseRagdoll = state
+    end 
+})
+
+local HugCD = false
+
+local Toggle = Main:AddToggle("MyToggle", 
+{
+    Title = "Remove Hug CoolDown", 
+    Description = "",
+    Default = false,
+    Callback = function(state)
+        HugCD = state
+        local DefRareCD = 0.1
+        local DefEpicCD = 0.1
+        local DefLegendaryCD = 0.1
+        if HugCD then
+            local CDModule = require(game:GetService("ReplicatedStorage").Steno.Modules.RarityCooldowns)
+            rawset(CDModule,"Rare",0)
+            rawset(CDModule,"Epic",0)
+            rawset(CDModule,"Legendary",0)
+            print("Removed CD Rare "..rawget(CDModule,"Rare").." Epic "..rawget(CDModule,"Epic").." Legendary "..rawget(CDModule,"Legendary"))
+        else
+            local CDModule = require(game:GetService("ReplicatedStorage").Steno.Modules.RarityCooldowns)
+            rawset(CDModule,"Rare",DefRareCD)
+            rawset(CDModule,"Epic",DefEpicCD)
+            rawset(CDModule,"Legendary",DefLegendaryCD)
+            print("Setted Default CD Rare "..rawget(CDModule,"Rare").." Epic "..rawget(CDModule,"Epic").." Legendary "..rawget(CDModule,"Legendary"))
+        end
+    end 
+})
+
+local rs = game:GetService("RunService")
+
+rs.Heartbeat:Connect(function ()
+    if AutoEscape then
+        game:GetService("ReplicatedStorage").Packages._Index["sleitnick_knit@1.7.0"].knit.Services.HugService.RE.Escape:FireServer()
+    end
+
+    if falseRagdoll then
+        local args = {
+            false
+        }
+        game:GetService("ReplicatedStorage").Packages._Index["sleitnick_knit@1.7.0"].knit.Services.RagdollService.RE.SetRagdoll:FireServer(unpack(args))
+    end
+end)
